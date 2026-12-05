@@ -1,0 +1,4 @@
+@import "../src/index.css";
+/* Root build admin = admin-app, jadi arahkan Tailwind memindai kelas di src/ juga */
+@source "../src";
+@source "./";

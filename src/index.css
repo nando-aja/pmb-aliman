@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #14231f;
+  --color-hijau: #146c2e;
+  --color-hijau-tua: #0e5222;
+  --color-kunyit: #f39c1f;
+  --color-kabut: #f4f7f3;
+  --color-garis: #d3dcd8;
+  --color-bahaya: #b3261e;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-kabut text-tinta font-sans antialiased; line-height: 1.55; }
+  :focus-visible { outline: 3px solid var(--color-kunyit); outline-offset: 2px; }
+}
+
+@layer components {
+  .wadah { @apply mx-auto w-full max-w-xl px-4; }
+  .btn { @apply inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-hijau px-5 font-semibold text-white active:bg-hijau-tua disabled:opacity-50; }
+  .btn-pinggir { @apply bg-transparent text-hijau border-2 border-hijau active:bg-garis; }
+  .btn-kecil { @apply min-h-10 w-auto px-4 text-sm; }
+  .btn-bahaya { @apply bg-bahaya active:bg-bahaya; }
+  .input { @apply min-h-12 w-full rounded-lg border-2 border-garis bg-white px-3 text-base; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .bantu { @apply mt-1 text-sm text-tinta/70; }
+  .kotak { @apply rounded-xl border-2 border-garis bg-white p-4; }
+  .lencana { @apply inline-block rounded-full px-3 py-0.5 text-sm font-semibold; }
+}
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+}

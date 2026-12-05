@@ -1,0 +1,3 @@
+Taruh foto ekstrakurikuler & fasilitas di folder ini, lalu isi alamatnya di src/content.ts
+(mis. foto: "/foto/ekskul-panahan.jpg"). Selama kosong, halaman depan menampilkan kotak placeholder.
+Saran: JPG/WebP, lebar sekitar 800 px, di bawah 150 KB per foto agar ringan di HP.
