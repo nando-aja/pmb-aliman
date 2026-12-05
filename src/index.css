@@ -19,14 +19,28 @@
 
 @layer components {
   .wadah { @apply mx-auto w-full max-w-xl px-4; }
-  .btn { @apply inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-hijau px-5 font-semibold text-white active:bg-hijau-tua disabled:opacity-50; }
-  .btn-pinggir { @apply bg-transparent text-hijau border-2 border-hijau active:bg-garis; }
+  .btn { @apply inline-flex min-h-12 w-full items-center justify-center rounded-lg border-2 border-tinta bg-hijau px-5 font-bold text-white active:bg-hijau-tua disabled:opacity-50; box-shadow: 3px 3px 0 0 var(--color-tinta); transition: transform .08s, box-shadow .08s; }
+  .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+  .btn-pinggir { @apply bg-white text-hijau active:bg-kabut; }
   .btn-kecil { @apply min-h-10 w-auto px-4 text-sm; }
   .btn-bahaya { @apply bg-bahaya active:bg-bahaya; }
-  .input { @apply min-h-12 w-full rounded-lg border-2 border-garis bg-white px-3 text-base; }
+  .input { @apply min-h-12 w-full rounded-lg border-2 border-tinta bg-white px-3 text-base; }
   .label { @apply mb-1 block text-sm font-semibold; }
   .bantu { @apply mt-1 text-sm text-tinta/70; }
-  .kotak { @apply rounded-xl border-2 border-garis bg-white p-4; }
+  .kotak { @apply rounded-xl border-2 border-tinta bg-white p-4; box-shadow: 3px 3px 0 0 var(--color-tinta); }
+  /* Wadah lebar untuk halaman depan (HP penuh, laptop maksimal 64rem) */
+  .wadah-lebar { @apply mx-auto w-full max-w-5xl px-4 sm:px-6; }
+  /* Latar titik-titik halftone ala komik (CSS murni, ringan) */
+  .hero { background-image: radial-gradient(circle, rgb(255 255 255 / .14) 1.5px, transparent 1.6px); background-size: 14px 14px; border-bottom: 4px solid var(--color-tinta); }
+  /* Judul bagian seperti label komik */
+  .judul { @apply mb-4 inline-block rounded-md border-2 border-tinta bg-white px-3 py-1 text-xl font-extrabold leading-tight; box-shadow: 3px 3px 0 0 var(--color-tinta); }
+  /* Daftar foto: digeser di HP, grid 3 kolom di layar lebar */
+  .geser { @apply -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3; scrollbar-width: thin; scroll-padding-inline: 1rem; -webkit-overflow-scrolling: touch; }
+  .geser > li { @apply w-36 shrink-0 snap-start sm:w-44; }
+  @media (min-width: 48rem) {
+    .geser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .geser > li { width: auto; }
+  }
   .lencana { @apply inline-block rounded-full px-3 py-0.5 text-sm font-semibold; }
 }
 

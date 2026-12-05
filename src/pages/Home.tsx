@@ -6,8 +6,11 @@ import { Foto } from "../lib/ui";
 
 const Galeri = ({ judul, item }: { judul: string; item: Item[] }) => (
   <section>
-    <h2 class="mb-3 text-xl font-bold">{judul}</h2>
-    <ul class="grid grid-cols-2 gap-3">
+    <div class="mb-1 flex items-baseline justify-between">
+      <h2 class="judul mb-0">{judul}</h2>
+      <span class="text-sm text-tinta/60 md:hidden" aria-hidden="true">Geser ›</span>
+    </div>
+    <ul class="geser mt-4" aria-label={judul}>
       {item.map((x, i) => (
         <li class="kotak p-2">
           <Foto src={x.foto} label={x.nama} i={i} />
@@ -26,78 +29,113 @@ export default function Home() {
 
   return (
     <>
-      <header class="bg-hijau px-4 pb-8 pt-10 text-white">
-        <div class="wadah px-0">
-          <p class="text-sm opacity-80">{config.lembaga}</p>
-          <h1 class="mt-1 text-3xl font-extrabold leading-tight">Penerimaan santri baru {config.tahunAjaran}</h1>
-          <p class="mt-2 text-sm opacity-90">Putra (ikhwan) dan putri (akhwat) · {config.alamat}</p>
-          {info && (
-            <p class="mt-4 inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
-              {tutup ? "Pendaftaran ditutup" : "Pendaftaran dibuka"}{!tutup && sisa ? ` · Sisa kuota ${sisa}` : ""}
-            </p>
-          )}
-          <div class="mt-5 grid gap-3">
-            {!tutup && <a class="btn bg-kunyit text-tinta active:bg-kunyit" href="#/daftar">Daftar sekarang</a>}
-            <a class="btn btn-pinggir border-white text-white active:bg-hijau-tua" href="#/status">Cek status & unggah berkas</a>
+      <header class="hero bg-hijau text-white">
+        <div class="wadah-lebar grid items-center gap-6 py-8 md:grid-cols-[1fr_auto] md:gap-12 md:py-16">
+          <div>
+            <div class="flex items-center gap-3">
+              <img src="/logo.png" alt="Logo Ma'had Al-Iman" width="48" height="48" class="h-12 w-12 shrink-0 md:hidden" />
+              <p class="text-sm font-semibold leading-snug">{config.lembaga}</p>
+            </div>
+            {info && (
+              <p class="mt-5 inline-block -rotate-1 rounded-md border-2 border-tinta bg-kunyit px-3 py-1 text-sm font-extrabold text-tinta">
+                {tutup ? "Pendaftaran ditutup" : "Pendaftaran dibuka"}{!tutup && sisa ? ` · Sisa kuota ${sisa}` : ""}
+              </p>
+            )}
+            <h1 class="mt-3 text-[1.75rem] font-black leading-tight sm:text-4xl md:text-5xl">Penerimaan santri baru <span class="whitespace-nowrap">{config.tahunAjaran}</span></h1>
+            <p class="mt-3 max-w-xl text-sm opacity-90 sm:text-base">Putra (ikhwan) dan putri (akhwat) · {config.alamat}</p>
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+              {!tutup && <a class="btn bg-kunyit text-tinta active:bg-kunyit sm:w-auto sm:px-8" href="#/daftar">Daftar sekarang</a>}
+              <a class="btn btn-pinggir sm:w-auto sm:px-8" href="#/status">Cek status & unggah berkas</a>
+            </div>
           </div>
+          <img src="/logo.png" alt="" aria-hidden="true" width="208" height="208" class="hidden h-52 w-52 md:block" />
         </div>
       </header>
 
-      <main class="wadah space-y-8 py-8">
-        <section class="kotak">
-          <h2 class="mb-1 text-lg font-bold">Visi</h2>
-          <p>{VISI}</p>
-          <h2 class="mb-1 mt-4 text-lg font-bold">Program unggulan</h2>
-          <ul class="list-disc space-y-1 pl-6">{PROGRAM_UNGGULAN.map((s) => <li>{s}</li>)}</ul>
-        </section>
+      <main class="wadah-lebar space-y-10 py-8 md:space-y-14 md:py-12">
+        <div class="grid gap-4 md:grid-cols-2">
+          <section class="kotak">
+            <h2 class="judul">Visi</h2>
+            <p>{VISI}</p>
+          </section>
+          <section class="kotak">
+            <h2 class="judul">Program unggulan</h2>
+            <ul class="space-y-2">
+              {PROGRAM_UNGGULAN.map((t) => (
+                <li class="flex gap-3"><span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-hijau" aria-hidden="true" /><span>{t}</span></li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <Galeri judul="Ekstrakurikuler" item={EKSKUL} />
         <Galeri judul="Fasilitas" item={FASILITAS} />
 
-        <section>
-          <h2 class="mb-3 text-xl font-bold">Jadwal</h2>
-          <dl class="kotak divide-y divide-garis">
-            {config.jadwal.map((j) => (
-              <div class="flex justify-between gap-4 py-2 first:pt-0 last:pb-0">
-                <dt class="font-semibold">{j.acara}</dt>
-                <dd class="text-right">{j.tanggal}</dd>
-              </div>
-            ))}
-          </dl>
-          <p class="bantu">Jadwal ujian seleksi diumumkan panitia lewat WhatsApp.</p>
-        </section>
+        <div class="grid gap-10 md:grid-cols-2 md:gap-6">
+          <section>
+            <h2 class="judul">Jadwal</h2>
+            <dl class="kotak divide-y divide-garis">
+              {config.jadwal.map((j) => (
+                <div class="flex justify-between gap-4 py-2 first:pt-0 last:pb-0">
+                  <dt class="font-semibold">{j.acara}</dt>
+                  <dd class="text-right">{j.tanggal}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="bantu">Jadwal ujian seleksi diumumkan panitia lewat WhatsApp.</p>
+          </section>
+
+          <section>
+            <h2 class="judul">Syarat pendaftaran</h2>
+            <ul class="kotak space-y-2">
+              {config.syarat.map((t) => (
+                <li class="flex gap-3"><span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-hijau" aria-hidden="true" /><span>{t}</span></li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
         <section>
-          <h2 class="mb-3 text-xl font-bold">Cara mendaftar</h2>
-          <h3 class="mb-1 font-semibold">Online</h3>
-          <ol class="kotak list-decimal space-y-2 pl-9 pr-4">
-            <li>Isi formulir pendaftaran (oleh orang tua/wali). Anda akan menerima nomor registrasi dan PIN.</li>
-            <li><b>Wajib transfer</b> biaya pendaftaran {config.biayaPendaftaran} ke {config.rekening}.</li>
-            <li>Masuk lewat “Cek status”, lalu unggah foto berkas dan <b>bukti transfer</b>.</li>
-            <li>Konfirmasi transfer ke WhatsApp {config.kontakKonfirmasi.tampil} dengan menyebut nama dan nomor registrasi.</li>
-            <li>Serahkan berkas fisik (fotokopi dan legalisir) ke kantor ponpes.</li>
-            <li>Setelah pembayaran terverifikasi, panitia mengirim tautan kartu peserta. Cetak untuk ujian.</li>
-          </ol>
-          <h3 class="mb-1 mt-4 font-semibold">Langsung ke kantor</h3>
-          <p class="kotak">Datang ke kantor ponpes pukul {config.jamLayanan}. Panitia akan membantu mengisi pendaftaran.</p>
+          <h2 class="judul">Cara mendaftar</h2>
+          <div class="grid gap-4 md:grid-cols-[2fr_1fr]">
+            <div>
+              <h3 class="mb-2 font-semibold">Online</h3>
+              <ol class="kotak space-y-3">
+                {[
+                  <>Isi formulir pendaftaran (oleh orang tua/wali). Anda akan menerima nomor registrasi dan PIN.</>,
+                  <><b>Wajib transfer</b> biaya pendaftaran {config.biayaPendaftaran} ke {config.rekening}.</>,
+                  <>Masuk lewat “Cek status”, lalu unggah foto berkas dan <b>bukti transfer</b>.</>,
+                  <>Konfirmasi transfer ke WhatsApp {config.kontakKonfirmasi.tampil} dengan menyebut nama dan nomor registrasi.</>,
+                  <>Serahkan berkas fisik (fotokopi dan legalisir) ke kantor ponpes.</>,
+                  <>Setelah pembayaran terverifikasi, panitia mengirim tautan kartu peserta. Cetak untuk ujian.</>,
+                ].map((t, i) => (
+                  <li class="flex gap-3">
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-tinta bg-hijau text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
+                    <span class="min-w-0 pt-0.5">{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div>
+              <h3 class="mb-2 font-semibold">Langsung ke kantor</h3>
+              <p class="kotak">Datang ke kantor ponpes pukul {config.jamLayanan}. Panitia akan membantu mengisi pendaftaran.</p>
+            </div>
+          </div>
         </section>
 
-        <section>
-          <h2 class="mb-3 text-xl font-bold">Syarat pendaftaran</h2>
-          <ul class="kotak list-disc space-y-1 pl-9 pr-4">{config.syarat.map((s) => <li>{s}</li>)}</ul>
-        </section>
-
-        <section class="kotak">
+        <section class="kotak bg-white">
           <h2 class="text-lg font-bold">Informasi & konfirmasi</h2>
           <p class="mt-1 text-sm">{config.kontakInfo.nama}: {config.kontakInfo.tampil}</p>
           <p class="text-sm">Konfirmasi transfer: {config.kontakKonfirmasi.tampil}</p>
-          <div class="mt-3 grid gap-3">
-            <a class="btn btn-pinggir" href={`https://wa.me/${config.kontakInfo.wa}`} rel="noopener noreferrer">Tanya panitia lewat WhatsApp</a>
-          </div>
+          <a class="btn mt-3 sm:w-auto sm:px-8" href={`https://wa.me/${config.kontakInfo.wa}`} rel="noopener noreferrer">Tanya panitia lewat WhatsApp</a>
           <p class="bantu">Panitia tidak pernah meminta PIN Anda lewat chat.</p>
           <p class="bantu">{config.sosmed.join(" · ")}</p>
         </section>
       </main>
+
+      <footer class="border-t-4 border-tinta bg-white py-6 text-center text-sm text-tinta/60">
+        <p class="wadah-lebar">© {config.lembaga}</p>
+      </footer>
     </>
   );
 }

@@ -19,10 +19,13 @@ const pwa = process.env.SKIP_PWA === "1"
           display: "standalone",
           background_color: "#f4f7f3",
           theme_color: "#146c2e",
-          icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+          icons: [
+            { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: "logo.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          ],
         },
         // Cache hanya berkas statis aplikasi. Respons API (data pribadi) tidak pernah di-cache.
-        workbox: { globPatterns: ["**/*.{js,css,html,svg}"], navigateFallbackDenylist: [/^\/functions/] },
+        workbox: { globPatterns: ["**/*.{js,css,html,svg,png}"], navigateFallbackDenylist: [/^\/functions/] },
       }),
     ];
 

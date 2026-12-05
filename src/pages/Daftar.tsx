@@ -86,8 +86,8 @@ export default function Daftar() {
 
       {l < 3 && FIELDS.filter((x) => x.langkah === l).map((x) =>
         x.jenis === "pilih"
-          ? <Pilihan label={x.label} nama={x.k} nilai={f[x.k]} ubah={ubah} opsi={x.opsi!} nonaktif={x.k === "jenis_kelamin" ? nonaktif : undefined} />
-          : <Bidang label={x.label} nama={x.k} nilai={f[x.k]} ubah={ubah} tipe={x.tipe} inputmode={x.mode} maks={x.maks} wajib={x.wajib} bantu={x.bantu} />)}
+          ? <Pilihan key={x.k} label={x.label} nama={x.k} nilai={f[x.k]} ubah={ubah} opsi={x.opsi!} nonaktif={x.k === "jenis_kelamin" ? nonaktif : undefined} />
+          : <Bidang key={x.k} label={x.label} nama={x.k} nilai={f[x.k]} ubah={ubah} tipe={x.tipe} inputmode={x.mode} maks={x.maks} wajib={x.wajib} bantu={x.bantu} />)}
 
       {l === 3 && <>
         <div class="kotak mb-4">

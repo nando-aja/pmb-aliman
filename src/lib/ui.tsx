@@ -36,12 +36,23 @@ export function Bidang(p: {
   label: string; nama: string; nilai: string; ubah: (k: string, v: string) => void;
   tipe?: "text" | "password" | "date" | "email" | "tel"; bantu?: string; inputmode?: "numeric" | "tel" | "text" | "email"; maks?: number; wajib?: boolean;
 }) {
+  // Kolom nomor (NIK, NISN, WhatsApp, tahun, juz) hanya menerima angka.
+  const angka = p.inputmode === "numeric" || p.inputmode === "tel";
+  // Atribut hanya dipasang bila ada nilainya. Bila tidak, Preact bisa mewarisi maxlength=0
+  // dari kolom lain yang dipakai ulang antar langkah, sehingga kolom tidak bisa diisi.
+  const atribut: Record<string, unknown> = { type: p.tipe ?? "text" };
+  if (p.maks != null) atribut.maxLength = p.maks;
+  if (p.inputmode) atribut.inputMode = p.inputmode;
   return (
     <div class="mb-4">
       <label class="label" for={p.nama}>{p.label}{p.wajib === false ? " (opsional)" : ""}</label>
-      <input id={p.nama} class="input" {...({ type: p.tipe ?? "text" } as object)} value={p.nilai} maxLength={p.maks}
-        inputMode={p.inputmode} autoComplete="off"
-        onInput={(e) => p.ubah(p.nama, (e.target as HTMLInputElement).value)} />
+      <input key={p.nama} id={p.nama} class="input" {...(atribut as object)} value={p.nilai} autoComplete="off"
+        onInput={(e) => {
+          const el = e.target as HTMLInputElement;
+          const v = angka ? el.value.replace(/\D/g, "") : el.value;
+          if (v !== el.value) el.value = v; // buang huruf langsung di kolom
+          p.ubah(p.nama, v);
+        }} />
       {p.bantu && <p class="bantu">{p.bantu}</p>}
     </div>
   );
@@ -50,9 +61,10 @@ export function Bidang(p: {
 export function Halaman({ judul, children, kembali = true }: { judul: string; children: ComponentChildren; kembali?: boolean }) {
   return (
     <>
-      <header class="no-print bg-hijau text-white">
+      <header class="no-print border-b-4 border-tinta bg-hijau text-white">
         <div class="wadah flex min-h-14 items-center gap-3">
           {kembali && <a href="#/" class="-ml-2 flex h-12 w-12 items-center justify-center text-2xl" aria-label="Kembali">‹</a>}
+          <img src="/logo.png" alt="Logo Ma'had Al-Iman" width="36" height="36" class="h-9 w-9 shrink-0" />
           <h1 class="text-lg font-bold">{judul}</h1>
         </div>
       </header>
