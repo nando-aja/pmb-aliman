@@ -1,6 +1,7 @@
 // Menggambar kartu peserta ke PNG (canvas) di sisi klien. Dimuat lewat import() hanya saat tombol ditekan.
 export type IsiKartu = {
   nama: string; no_reg: string; lembaga: string; tahunAjaran: string; jadwal: string; lokasi: string; bawa: string;
+  foto?: Blob | null; // pas foto (opsional); tanpa ini kartu digambar seperti biasa
 };
 
 function bungkus(ctx: CanvasRenderingContext2D, teks: string, lebar: number): string[] {
@@ -25,11 +26,26 @@ export async function buatPng(d: IsiKartu): Promise<Blob> {
   x.fillStyle = "#fff"; x.font = `22px ${F}`; x.fillText(`Kartu peserta ujian seleksi · ${d.tahunAjaran}`, 36, 46);
   x.font = `bold 34px ${F}`; x.fillText(d.lembaga, 36, 88);
 
-  x.fillStyle = "#14231f"; x.font = `20px ${F}`; x.fillText("Nama", 36, 160);
-  x.font = `bold 38px ${F}`;
-  bungkus(x, d.nama, 520).slice(0, 2).forEach((b, i) => x.fillText(b, 36, 204 + i * 44));
-  x.font = `20px ${F}`; x.fillText("Nomor peserta", 36, 310);
-  x.font = `bold 46px ${F}`; x.fillText(d.no_reg, 36, 362);
+  // Pas foto 3:4 di kiri; teks bergeser ke kanan bila ada foto.
+  let fx = 36;
+  if (d.foto) {
+    try {
+      const bmp = await createImageBitmap(d.foto);
+      const tw = 150, th = 200, r = Math.max(tw / bmp.width, th / bmp.height), sw = tw / r, sh = th / r;
+      x.save(); x.beginPath(); x.rect(36, 140, tw, th); x.clip();
+      x.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 36, 140, tw, th);
+      x.restore();
+      x.strokeStyle = "#14231f"; x.lineWidth = 2; x.strokeRect(36, 140, tw, th);
+      bmp.close();
+      fx = 216;
+    } catch { /* foto rusak: kartu tetap dibuat tanpa foto */ }
+  }
+
+  x.fillStyle = "#14231f"; x.font = `20px ${F}`; x.fillText("Nama", fx, 160);
+  if (fx > 36) { x.font = `bold 32px ${F}`; bungkus(x, d.nama, 330).slice(0, 3).forEach((b, i) => x.fillText(b, fx, 204 + i * 38)); }
+  else { x.font = `bold 38px ${F}`; bungkus(x, d.nama, 520).slice(0, 2).forEach((b, i) => x.fillText(b, fx, 204 + i * 44)); }
+  x.font = `20px ${F}`; x.fillText("Nomor peserta", fx, 330);
+  x.font = `bold 46px ${F}`; x.fillText(d.no_reg, fx, 382);
 
   const qr = document.createElement("canvas");
   await QR.toCanvas(qr, d.no_reg, { margin: 1, width: 280 });
