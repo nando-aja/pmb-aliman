@@ -108,11 +108,17 @@ export default function Pendaftar({ peran, onUbah }: { peran: string; onUbah: ()
   };
 
   // Gambar/bagikan kartu dari dalam dialog WA (FR-12, FR-13)
-  const gambarKartu = async (d: { nama: string; no_reg: string }, aksi: "unduh" | "bagikan", pesan: string) => {
+  const gambarKartu = async (d: { nama: string; no_reg: string }, aksi: "unduh" | "bagikan", pesan: string, id: string) => {
     try {
+      let foto: Blob | null = null;                       // pas foto opsional: gagal = kartu tanpa foto
+      try {
+        const { url } = await panggil<{ url: string }>("admin-berkas", { pendaftar_id: id, jenis: "pasfoto" }, await jwt());
+        const r = await fetch(url);
+        if (r.ok) foto = await r.blob();
+      } catch { /* lanjut tanpa foto */ }
       const { buatPng, unduhBlob, bagikanBlob } = await import("../src/lib/kartuPng");
       const b = await buatPng({ nama: d.nama, no_reg: d.no_reg, lembaga: config.lembaga, tahunAjaran: config.tahunAjaran,
-        jadwal: config.jadwalTes || "Diumumkan panitia lewat WhatsApp", lokasi: config.lokasiTes, bawa: "Kartu ini (cetak), akta kelahiran/KK asli, alat tulis." });
+        jadwal: config.jadwalTes || "Diumumkan panitia lewat WhatsApp", lokasi: config.lokasiTes, bawa: "Kartu ini (cetak), akta kelahiran/KK asli, alat tulis.", foto });
       const nama = `kartu-${d.no_reg}.png`;
       if (aksi === "unduh") return unduhBlob(b, nama);
       if (!(await bagikanBlob(b, nama, pesan))) { unduhBlob(b, nama); setGDlg("Perangkat ini tidak mendukung Bagikan berkas; gambar diunduh. Lampirkan lewat ikon klip di WhatsApp."); }
@@ -255,8 +261,8 @@ export default function Pendaftar({ peran, onUbah }: { peran: string; onUbah: ()
             <div class="grid gap-2">
               <a class="btn bg-[#1f7a3d]" href={linkWa(dlg.d.nomor, pesan)} target="_blank" rel="noopener noreferrer">Buka WhatsApp</a>
               {kartuAda && <>
-                <button class="btn btn-pinggir" onClick={() => gambarKartu(dlg.d, "unduh", pesan)}>Unduh kartu (PNG)</button>
-                <button class="btn btn-pinggir" onClick={() => gambarKartu(dlg.d, "bagikan", pesan)}>Bagikan kartu (PNG)</button>
+                <button class="btn btn-pinggir" onClick={() => gambarKartu(dlg.d, "unduh", pesan, dlg.p.id)}>Unduh kartu (PNG)</button>
+                <button class="btn btn-pinggir" onClick={() => gambarKartu(dlg.d, "bagikan", pesan, dlg.p.id)}>Bagikan kartu (PNG)</button>
               </>}
               <button class="btn btn-pinggir" onClick={tutupDlg}>Tutup</button>
             </div>

@@ -62,6 +62,26 @@ export default function Status() {
   const terbuka = ["draft", "ditolak"].includes(d.status);          // berkas bisa diubah
   const semuaAda = BERKAS.every((b) => d.berkas.includes(b.jenis));
   const kantor = d.sumber === "kantor";
+  const dokumen = BERKAS.filter((b) => b.jenis !== "bukti_transfer");
+  const dokumenLengkap = dokumen.every((b) => d.berkas.includes(b.jenis));
+  const barisBerkas = (b: { jenis: string; nama: string }, kunci = false) => {
+    const ada = d.berkas.includes(b.jenis);
+    return (
+      <li class="kotak flex items-center justify-between gap-3">
+        <div>
+          <p class="font-semibold">{b.nama}</p>
+          <p class={`text-sm ${ada ? "text-hijau" : "text-tinta/70"}`}>{ada ? "Sudah diunggah" : "Belum diunggah"}</p>
+        </div>
+        {terbuka && !kunci && (
+          <label class={`btn btn-kecil btn-pinggir shrink-0 cursor-pointer ${sibuk ? "pointer-events-none opacity-50" : ""}`}>
+            {sibuk === b.jenis ? "Mengunggah…" : ada ? "Ganti" : "Pilih foto"}
+            <input type="file" accept="image/*" class="sr-only" disabled={!!sibuk}
+              onChange={(e) => { const i = e.target as HTMLInputElement; unggah(b.jenis, i.files?.[0]); i.value = ""; }} />
+          </label>
+        )}
+      </li>
+    );
+  };
   return (
     <Halaman judul="Status pendaftaran">
       <div class="kotak">
@@ -77,30 +97,17 @@ export default function Status() {
       )}
 
       {(!kantor || d.status === "ditolak") && <>
-        <h2 class="mb-2 mt-6 text-lg font-bold">Berkas unggahan</h2>
-        <p class="bantu mb-3">
-          Wajib transfer {config.biayaPendaftaran} ke {config.rekening}, lalu unggah foto bukti transfer. Foto harus jelas dan terbaca.
-        </p>
-        <ul class="space-y-3">
-          {BERKAS.map((b) => {
-            const ada = d.berkas.includes(b.jenis);
-            return (
-              <li class="kotak flex items-center justify-between gap-3">
-                <div>
-                  <p class="font-semibold">{b.nama}</p>
-                  <p class={`text-sm ${ada ? "text-hijau" : "text-tinta/70"}`}>{ada ? "Sudah diunggah" : "Belum diunggah"}</p>
-                </div>
-                {terbuka && (
-                  <label class={`btn btn-kecil btn-pinggir shrink-0 cursor-pointer ${sibuk ? "pointer-events-none opacity-50" : ""}`}>
-                    {sibuk === b.jenis ? "Mengunggah…" : ada ? "Ganti" : "Pilih foto"}
-                    <input type="file" accept="image/*" class="sr-only" disabled={!!sibuk}
-                      onChange={(e) => { const i = e.target as HTMLInputElement; unggah(b.jenis, i.files?.[0]); i.value = ""; }} />
-                  </label>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <h2 class="mb-2 mt-6 text-lg font-bold">Langkah 1 · Unggah berkas</h2>
+        <p class="bantu mb-3">Foto harus jelas dan terbaca. Berkas bisa diganti selama belum diperiksa panitia.</p>
+        <ul class="space-y-3">{dokumen.map((b) => barisBerkas(b))}</ul>
+
+        <h2 class="mb-2 mt-6 text-lg font-bold">Langkah 2 · Pembayaran</h2>
+        <div class="kotak mb-3 text-sm">
+          <p>Biaya pendaftaran <b>{config.biayaPendaftaran}</b></p>
+          <p class="mt-1">Transfer ke <b>{config.rekening}</b>, lalu unggah foto bukti transfer yang jelas dan terbaca.</p>
+        </div>
+        {!dokumenLengkap && terbuka && <p class="bantu mb-3">Langkah 2 terbuka setelah semua berkas di langkah 1 terunggah.</p>}
+        <ul class="space-y-3">{BERKAS.filter((b) => b.jenis === "bukti_transfer").map((b) => barisBerkas(b, !dokumenLengkap))}</ul>
       </>}
 
       <div class="mt-4"><Galat pesan={galat} /></div>
