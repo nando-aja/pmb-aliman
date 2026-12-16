@@ -5,6 +5,7 @@ import Pendaftar from "./Pendaftar";
 import Scan from "./Scan";
 import Pengaturan from "./Pengaturan";
 import Manual from "./Manual";
+import Aktivitas from "./Aktivitas";
 
 export type Ringkasan = {
   peran: string;
@@ -36,7 +37,7 @@ export default function Dasbor({ keluar }: { keluar: () => void }) {
   const tabs = [
     ["pendaftar", "Pendaftar"],
     ...(["seleksi", "super"].includes(r.peran) ? [["scan", "Scan QR"]] : []),
-    ...(r.peran === "super" ? [["manual", "Input manual"]] : []),
+    ...(r.peran === "super" ? [["manual", "Input manual"], ["aktivitas", "Aktivitas"]] : []),
     ["pengaturan", "Kuota"],
   ];
   return (
@@ -49,6 +50,7 @@ export default function Dasbor({ keluar }: { keluar: () => void }) {
       {tab === "pendaftar" && <Pendaftar peran={r.peran} onUbah={muat} />}
       {tab === "scan" && <Scan />}
       {tab === "manual" && <Manual onSelesai={muat} />}
+      {tab === "aktivitas" && <Aktivitas />}
       {tab === "pengaturan" && <Pengaturan r={r} muat={muat} />}
       <button class="btn btn-pinggir mt-6" onClick={keluar}>Keluar</button>
     </Halaman>

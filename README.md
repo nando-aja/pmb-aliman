@@ -22,8 +22,9 @@ Pendaftaran santri mobile-first, ringan untuk HP RAM 2 GB, gratis, dengan keaman
    supabase functions deploy kartu --no-verify-jwt
    supabase functions deploy admin-berkas --no-verify-jwt
    supabase functions deploy admin-aksi --no-verify-jwt
+   supabase functions deploy admin-masuk --no-verify-jwt
    ```
-   (`--no-verify-jwt` aman di sini: kelimanya punya pengamanan sendiri — Turnstile, PIN + batas PIN salah, token kartu acak 144 bit + batas tebakan, dan cek JWT staf + MFA.)
+   (`--no-verify-jwt` aman di sini: keenamnya punya pengamanan sendiri — Turnstile, PIN + batas PIN salah, token kartu acak 144 bit + batas tebakan, batas salah sandi panitia (`admin-masuk`), dan cek JWT staf.)
 5. **Akun panitia**: Supabase → Authentication → Add user (nonaktifkan "Sign ups" di pengaturan Auth!). Lalu di SQL Editor:
    `insert into staff(user_id, role) values ('<UUID user>', 'super');`  (peran: super / keuangan / seleksi)
 6. **Frontend**: salin `.env.example` → `.env`, isi nilainya. Isi `VITE_URL_PUBLIK` (dipakai untuk tautan kartu di pesan WA). `src/config.ts` sudah berisi data brosur; cari `TODO` untuk yang belum pasti (jadwal ujian, lokasi tes, SKHUN atau ijazah).
@@ -34,7 +35,7 @@ Pendaftaran santri mobile-first, ringan untuk HP RAM 2 GB, gratis, dengan keaman
    ```
    Buat **dua proyek Cloudflare Pages**: `dist/` di domain publik, `dist-admin/` di domain panitia (domain berbeda, jangan diumumkan).
    Atur env yang sama di keduanya (Turnstile site key tidak dipakai di panitia).
-7. **Uji**: coba daftar, unggah 6 berkas berturut-turut, login panitia (MFA), verifikasi, Hubungi via WA, buka kartu, pindai QR di HP. Uji juga di HP lawas asli dan mode "Slow 4G".
+7. **Uji**: coba daftar, unggah 6 berkas berturut-turut, login panitia (coba salah 3x untuk menguji penahanan), verifikasi, Hubungi via WA, buka kartu, pindai QR di HP. Uji juga di HP lawas asli dan mode "Slow 4G".
 
 ## Skema v2 (jika sebelumnya sudah menjalankan skema lama)
 `schema.sql` ditulis ulang untuk instalasi baru. Kolom dan aturannya berubah (NISN, `no_wa_wali`, jenjang SD/MI, berkas baru, kuota, kartu), jadi jika skema lama sudah dijalankan: buat proyek Supabase baru, atau hapus tabel lama lalu jalankan ulang. Pada Supabase, fungsi memakai `search_path = public, extensions` karena pgcrypto ada di schema `extensions`.
@@ -55,9 +56,19 @@ Masih placeholder. Taruh foto di `public/foto/` dan isi alamatnya di `src/conten
 
 ## Soal domain panitia terpisah
 Memisahkan domain menghilangkan halaman login dari situs publik, tapi bukan satu-satunya pengaman. Perlindungan sebenarnya:
-tidak ada pendaftaran akun publik (Sign ups dimatikan), hanya user di tabel `staff` yang berfungsi, wajib MFA (aal2),
+tidak ada pendaftaran akun publik (Sign ups dimatikan), hanya user di tabel `staff` yang berfungsi, login panitia lewat fungsi `admin-masuk` (salah 3x dalam 10 menit → akun ditahan 10 menit, dihitung di server),
 dan CORS `admin-berkas` hanya menerima domain panitia. Tambahan opsional: pasang Cloudflare Access di domain panitia
 agar hanya email tertentu yang bisa membuka halamannya (periksa batas paket gratisnya di dokumentasi Cloudflare).
+
+## Keamanan login panitia (email + sandi)
+Panel panitia memakai email + kata sandi tanpa MFA. Penahanan salah 3x dihitung di server oleh `admin-masuk` (per email dan per IP), jadi
+tidak bisa dilewati lewat tampilan. Catatan jujur: jalur langsung ke API login Supabase tetap ada dan hanya dibatasi batas bawaan Supabase
+per IP, tanpa penahanan per akun. Karena itu:
+- Pakai kata sandi panjang dan unik untuk setiap panitia (frasa 4 kata acak atau pengelola sandi), jangan dipakai ulang di tempat lain.
+- Batasi jumlah akun staf seperlunya, dan hapus akun panitia yang sudah tidak bertugas.
+- Pantau tab *Aktivitas* (aksi *Masuk (login)* tercatat beserta IP).
+- Opsional memperketat: aktifkan CAPTCHA di Supabase → Authentication → Attack Protection, lalu tambahkan token CAPTCHA ke alur `admin-masuk`.
+- Akun yang sebelumnya mendaftarkan MFA tidak perlu dihapus faktornya; MFA tidak lagi diminta.
 
 ## Wajib dilakukan sebelum dipakai nyata
 - Matikan **Sign ups** di Supabase Auth (agar orang luar tak bisa membuat akun).

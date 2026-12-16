@@ -51,6 +51,12 @@ Deno.serve(async (req) => {
     return (data ?? []).map((x: { jenis: string }) => x.jenis);
   };
 
+  // Pembayaran = langkah 2: bukti transfer baru bisa diunggah setelah berkas langkah 1 lengkap.
+  const dokumenLengkap = async () => {
+    const ada = await berkasAda();
+    return wajibUntuk(p.sumber).filter((j) => j !== "bukti_transfer").every((j) => ada.includes(j));
+  };
+
   if (b.action === "status") {
     // Hasil seleksi disamarkan sampai panitia membuka pengumuman
     const { data: set } = await db.from("pengaturan").select("pengumuman_dibuka").eq("id", 1).single();
@@ -69,6 +75,9 @@ Deno.serve(async (req) => {
 
   if (b.action === "upload_url") {
     if (!JENIS.includes(b.jenis)) return json({ error: "Jenis berkas tidak valid" }, 422);
+    if (b.jenis === "bukti_transfer" && !(await dokumenLengkap())) {
+      return json({ error: "Unggah semua berkas di langkah 1 dulu, baru bukti transfer." }, 409);
+    }
     const { data: n } = await db.rpc("catat_percobaan", { p_key: `up:${no_reg}`, p_window_menit: 60 });
     if ((n ?? 0) > 60) return json({ error: "Terlalu banyak unggahan. Coba lagi nanti." }, 429);
     // Nama berkas berversi: panitia tidak pernah melihat salinan lama dari cache
@@ -80,6 +89,9 @@ Deno.serve(async (req) => {
 
   if (b.action === "konfirmasi_upload") {
     if (!JENIS.includes(b.jenis)) return json({ error: "Jenis berkas tidak valid" }, 422);
+    if (b.jenis === "bukti_transfer" && !(await dokumenLengkap())) {
+      return json({ error: "Unggah semua berkas di langkah 1 dulu, baru bukti transfer." }, 409);
+    }
     const path = String(b.path ?? "");
     if (!new RegExp(`^${id}/${b.jenis}-[a-z0-9]{8}\\.jpg$`).test(path)) return json({ error: "Berkas tidak valid" }, 422);
     const nama = path.split("/")[1];

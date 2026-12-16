@@ -44,7 +44,7 @@ export const noRegBaru = () => `PMB-${acak(3)}${acak(3, "23456789")}`;
 export const pinBaru = () => acak(6, "0123456789");
 
 // ---------- Autentikasi staf (dipakai admin-berkas dan admin-aksi) ----------
-// Syarat: JWT valid + sesi MFA (aal2) + terdaftar di tabel staff.
+// Syarat: JWT valid + terdaftar di tabel staff. (Batas salah sandi ada di fungsi admin-masuk.)
 export type Staf = { id: string; role: string };
 export type GalatStaf = { galat: string; status: number };
 export const gagalStaf = (x: Staf | GalatStaf): x is GalatStaf => "galat" in x;
@@ -54,14 +54,6 @@ export async function authStaf(req: Request): Promise<Staf | GalatStaf> {
   if (!jwt) return { galat: "Tidak terautentikasi", status: 401 };
   const { data: u, error } = await db.auth.getUser(jwt);
   if (error || !u.user) return { galat: "Tidak terautentikasi", status: 401 };
-
-  // JWT sudah diverifikasi oleh getUser; baca klaim aal dari payload
-  let aal = "";
-  try {
-    const seg = jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    aal = JSON.parse(atob(seg.padEnd(Math.ceil(seg.length / 4) * 4, "="))).aal ?? "";
-  } catch { /* payload rusak: dianggap bukan aal2 */ }
-  if (aal !== "aal2") return { galat: "MFA diperlukan", status: 403 };
 
   const { data: role } = await db.rpc("peran_staf", { p_user: u.user.id });
   if (!role) return { galat: "Bukan staf", status: 403 };

@@ -10,10 +10,10 @@ export type InfoPublik = { dibuka: boolean; sisa_putra: number | null; sisa_putr
 // Disimpan di memori saja (hilang saat tab ditutup) — tidak pernah ditulis ke storage.
 export const sesi: { no_reg: string; pin: string; data: DataPeserta | null } = { no_reg: "", pin: "", data: null };
 
-export async function panggil<T = any>(fn: string, body: unknown, jwt?: string): Promise<T> {
+export async function panggil<T = any>(fn: string, body: unknown, jwt?: string, headerTambahan: Record<string, string> = {}): Promise<T> {
   const r = await fetch(`${config.supabaseUrl}/functions/v1/${fn}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}) },
+    headers: { "Content-Type": "application/json", ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}), ...headerTambahan },
     body: JSON.stringify(body),
   });
   const d = await r.json().catch(() => ({}));
