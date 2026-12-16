@@ -9,14 +9,31 @@ Pendaftaran santri mobile-first, ringan untuk HP RAM 2 GB, gratis, dengan keaman
 - `admin-app/` — aplikasi PANITIA, di-build terpisah untuk domain lain (`npm run build:admin` → `dist-admin`)
 - `public/_headers` dan `public-admin/_headers` — header keamanan (CSP, HSTS) masing-masing situs
 
-## Langkah pasang
-1. **Domain**: daftar di https://domain.digitalplat.org (mis. `namayayasan.us.kg`), arahkan nameserver ke Cloudflare.
+## Menjalankan di localhost (tanpa deploy, memakai database Supabase milik sendiri)
+Fungsi di `supabase/functions/` dijalankan langsung oleh server dev (`dev/fungsi-lokal.ts`), jadi tidak ada yang perlu di-deploy ke Supabase
+atau Cloudflare. Datanya tetap tersimpan di database Supabase milikmu.
+1. `npm install` (sekali saja).
+2. Salin `.env.example` → `.env`, lalu isi `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Supabase → Project Settings → API) dan
+   `SUPABASE_SERVICE_ROLE_KEY` (kunci rahasia di halaman yang sama; hanya dibaca server dev di komputermu, tidak ikut ke browser).
+3. Database: `supabase/schema.sql` harus sudah dijalankan di SQL Editor. Kalau databasemu dibuat dari skema lama, jalankan juga
+   `supabase/audit.sql` (tab Aktivitas) dan `supabase/login-sandi.sql` (login email + sandi tanpa MFA).
+4. Akun panitia: Supabase → Authentication → Add user, lalu `insert into staff(user_id, role) values ('<UUID user>', 'super');`
+5. Dua terminal:
+   ```
+   npm run dev           # situs peserta  -> http://localhost:5173
+   npm run dev:admin     # panel panitia  -> http://localhost:5174 (atau port yang tertulis di terminal)
+   ```
+Catatan: Turnstile di localhost memakai kunci uji yang selalu lolos. Perubahan kode fungsi langsung terpakai di permintaan berikutnya.
+Bagian di bawah ("Langkah pasang") baru diperlukan **nanti saat deploy**.
+
+## Langkah pasang (NANTI, saat deploy)
+1. **Domain**: daftar di https://domain.digitalplat.org (mis. `domainanda.us.kg`), arahkan nameserver ke Cloudflare.
 2. **Supabase**: buat proyek (pilih region Singapura) → SQL Editor → tempel & jalankan `supabase/schema.sql`.
 3. **Turnstile**: Cloudflare Dashboard → Turnstile → buat widget untuk domain Anda. Simpan *site key* dan *secret key*.
 4. **Edge Functions** (butuh Supabase CLI):
    ```
    supabase link --project-ref <ref>
-   supabase secrets set TURNSTILE_SECRET=<secret> ORIGIN_PUBLIK=https://namayayasan.us.kg ORIGIN_ADMIN=https://domain-panitia-anda
+   supabase secrets set TURNSTILE_SECRET=<secret> ORIGIN_PUBLIK=https://domainanda.us.kg ORIGIN_ADMIN=https://domain-panitia-anda
    supabase functions deploy register --no-verify-jwt
    supabase functions deploy peserta --no-verify-jwt
    supabase functions deploy kartu --no-verify-jwt

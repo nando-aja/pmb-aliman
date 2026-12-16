@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import fungsiLokal from "./dev/fungsi-lokal.ts";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -7,6 +8,7 @@ export default defineConfig({
   root: "admin-app",
   publicDir: "../public-admin",
   envDir: "..",
-  plugins: [preact(), tailwindcss()],
+  // fungsiLokal: hanya aktif di `npm run dev:admin` (menjalankan supabase/functions di komputer ini)
+  plugins: [preact(), tailwindcss(), fungsiLokal()],
   build: { outDir: "../dist-admin", emptyOutDir: true, target: "es2020" },
 });

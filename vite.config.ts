@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import fungsiLokal from "./dev/fungsi-lokal.ts";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -30,6 +31,7 @@ const pwa = process.env.SKIP_PWA === "1"
     ];
 
 export default defineConfig({
-  plugins: [preact(), tailwindcss(), ...pwa],
+  // fungsiLokal: hanya aktif di `npm run dev` (menjalankan supabase/functions di komputer ini)
+  plugins: [preact(), tailwindcss(), ...pwa, fungsiLokal()],
   build: { target: "es2020", chunkSizeWarningLimit: 300 },
 });
