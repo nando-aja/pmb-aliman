@@ -10,13 +10,16 @@ export default function Status() {
   const [d, setD] = useState<DataPeserta | null>(sesi.data);
   const [galat, setGalat] = useState("");
   const [sibuk, setSibuk] = useState("");
+  // Langkah 1 = berkas, langkah 2 = pembayaran (bukti transfer).
+  const berkasLengkap = (x: DataPeserta | null) => !!x && BERKAS.filter((b) => b.jenis !== "bukti_transfer").every((b) => x.berkas.includes(b.jenis));
+  const [langkah, setLangkah] = useState<1 | 2>(() => (berkasLengkap(sesi.data) ? 2 : 1));
 
   const simpan = (x: DataPeserta) => { sesi.data = x; setD(x); };
 
   const masuk = async () => {
     setGalat(""); setSibuk("masuk");
     sesi.no_reg = f.no_reg.trim().toUpperCase(); sesi.pin = f.pin.trim();
-    try { simpan(await peserta<DataPeserta>("status", { turnstile: token })); }
+    try { const x = await peserta<DataPeserta>("status", { turnstile: token }); simpan(x); setLangkah(berkasLengkap(x) ? 2 : 1); }
     catch (e: any) { setGalat(e.message); setToken(""); window.turnstile?.reset(); }
     setSibuk("");
   };
@@ -62,6 +65,24 @@ export default function Status() {
   const terbuka = ["draft", "ditolak"].includes(d.status);          // berkas bisa diubah
   const semuaAda = BERKAS.every((b) => d.berkas.includes(b.jenis));
   const kantor = d.sumber === "kantor";
+  const barisBerkas = (b: (typeof BERKAS)[number]) => {
+    const ada = d.berkas.includes(b.jenis);
+    return (
+      <li class="kotak flex items-center justify-between gap-3">
+        <div>
+          <p class="font-semibold">{b.nama}</p>
+          <p class={`text-sm ${ada ? "text-hijau" : "text-tinta/70"}`}>{ada ? "Sudah diunggah" : "Belum diunggah"}</p>
+        </div>
+        {terbuka && (
+          <label class={`btn btn-kecil btn-pinggir shrink-0 cursor-pointer ${sibuk ? "pointer-events-none opacity-50" : ""}`}>
+            {sibuk === b.jenis ? "Mengunggah…" : ada ? "Ganti" : "Pilih foto"}
+            <input type="file" accept="image/*" class="sr-only" disabled={!!sibuk}
+              onChange={(e) => { const i = e.target as HTMLInputElement; unggah(b.jenis, i.files?.[0]); i.value = ""; }} />
+          </label>
+        )}
+      </li>
+    );
+  };
   return (
     <Halaman judul="Status pendaftaran">
       <div class="kotak">
@@ -77,39 +98,50 @@ export default function Status() {
       )}
 
       {(!kantor || d.status === "ditolak") && <>
-        <h2 class="mb-2 mt-6 text-lg font-bold">Berkas unggahan</h2>
-        <p class="bantu mb-3">
-          Wajib transfer {config.biayaPendaftaran} ke {config.rekening}, lalu unggah foto bukti transfer. Foto harus jelas dan terbaca.
-        </p>
-        <ul class="space-y-3">
-          {BERKAS.map((b) => {
-            const ada = d.berkas.includes(b.jenis);
+        <ol class="mb-4 mt-6 grid grid-cols-2 gap-2" aria-label="Langkah">
+          {[[1, "Berkas"], [2, "Pembayaran"]].map(([n, t]) => {
+            const aktif = langkah === n;
+            const kunci = n === 2 && terbuka && !berkasLengkap(d);
             return (
-              <li class="kotak flex items-center justify-between gap-3">
-                <div>
-                  <p class="font-semibold">{b.nama}</p>
-                  <p class={`text-sm ${ada ? "text-hijau" : "text-tinta/70"}`}>{ada ? "Sudah diunggah" : "Belum diunggah"}</p>
-                </div>
-                {terbuka && (
-                  <label class={`btn btn-kecil btn-pinggir shrink-0 cursor-pointer ${sibuk ? "pointer-events-none opacity-50" : ""}`}>
-                    {sibuk === b.jenis ? "Mengunggah…" : ada ? "Ganti" : "Pilih foto"}
-                    <input type="file" accept="image/*" class="sr-only" disabled={!!sibuk}
-                      onChange={(e) => { const i = e.target as HTMLInputElement; unggah(b.jenis, i.files?.[0]); i.value = ""; }} />
-                  </label>
-                )}
+              <li>
+                <button type="button" disabled={kunci} aria-current={aktif ? "step" : undefined} onClick={() => setLangkah(n as 1 | 2)}
+                  class={`flex w-full items-center gap-2 rounded-lg border-2 border-tinta px-3 py-2 text-left text-sm font-bold disabled:opacity-50 ${aktif ? "bg-hijau text-white" : "bg-white text-tinta"}`}>
+                  <span class={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-tinta text-xs ${aktif ? "bg-white text-hijau" : "bg-kabut"}`}>{n}</span>
+                  {t}
+                </button>
               </li>
             );
           })}
-        </ul>
+        </ol>
+
+        {langkah === 1 && <>
+          <h2 class="mb-2 text-lg font-bold">Berkas unggahan</h2>
+          <p class="bantu mb-3">Foto setiap berkas dengan jelas dan terbaca. Setelah semuanya terunggah, lanjut ke pembayaran.</p>
+          <ul class="space-y-3">{BERKAS.filter((b) => b.jenis !== "bukti_transfer").map(barisBerkas)}</ul>
+          <button class="btn mt-4" disabled={!berkasLengkap(d) || !!sibuk} onClick={() => setLangkah(2)}>Lanjut ke pembayaran</button>
+          {!berkasLengkap(d) && terbuka && <p class="bantu">Lengkapi semua berkas di atas untuk membuka langkah pembayaran.</p>}
+        </>}
+
+        {langkah === 2 && <>
+          <h2 class="mb-2 text-lg font-bold">Pembayaran</h2>
+          <div class="kotak mb-3 text-sm">
+            <p class="font-semibold">Transfer biaya pendaftaran</p>
+            <p class="mt-1 text-2xl font-extrabold">{config.biayaPendaftaran}</p>
+            <p class="mt-1">{config.rekening}</p>
+            <p class="bantu">Setelah transfer, unggah foto bukti transfer di bawah. Foto harus jelas dan terbaca. Lalu konfirmasi ke WhatsApp {config.kontakKonfirmasi.tampil} dengan menyebut nama dan nomor registrasi.</p>
+          </div>
+          <ul class="space-y-3">{BERKAS.filter((b) => b.jenis === "bukti_transfer").map(barisBerkas)}</ul>
+          <button class="btn btn-pinggir mt-4" onClick={() => setLangkah(1)}>Kembali ke berkas</button>
+        </>}
       </>}
 
       <div class="mt-4"><Galat pesan={galat} /></div>
-      {d.status === "ditolak" && (
+      {d.status === "ditolak" && langkah === 2 && (
         <button class="btn mt-2" disabled={!semuaAda && !kantor || !!sibuk} onClick={ajukan}>
           {sibuk === "ajukan" ? "Mengirim…" : "Kirim ulang untuk diperiksa"}
         </button>
       )}
-      {d.status === "ditolak" && !semuaAda && !kantor && <p class="bantu">Lengkapi semua berkas dulu, lalu tekan kirim ulang.</p>}
+      {d.status === "ditolak" && !semuaAda && !kantor && <p class="bantu">Lengkapi semua berkas dan bukti transfer dulu, lalu tekan kirim ulang.</p>}
 
       <h2 class="mb-2 mt-6 text-lg font-bold">Berkas fisik untuk diserahkan</h2>
       <p class="bantu mb-3">Serahkan ke kantor ponpes ({config.jamLayanan}). Panitia mencatat yang sudah diterima.</p>
